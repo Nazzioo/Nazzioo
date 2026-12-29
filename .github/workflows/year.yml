@@ -1,0 +1,33 @@
+name: My year in blue and violet
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # every morning in Iran
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/**", ".github/workflows/year.yml"]
+
+permissions:
+  contents: write
+
+concurrency: year
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw the squares
+        run: python3 tools/build_year.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Keep the new picture
+        run: |
+          git add assets/year.svg assets/year-small.svg
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "My year, as of today"
+          git push
