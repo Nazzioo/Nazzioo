@@ -84,17 +84,15 @@ def square(x, y):
     return f"M{x + 1} {y}h8v1h1v8h-1v1h-8v-1h-1v-8h1z"
 
 
-def draw(calendar, count, side, lines):
+def draw(calendar, count, side):
     weeks = calendar["weeks"][-count:]
-    total = calendar["totalContributions"]
     width = side * 2 + count * STEP - 3
-    top = 62 + 20 * len(lines)
+    top = 72
     foot = top + 7 * STEP - 3
     height = foot + (40 if count > 40 else 28)
     end = side + (count - 1) * STEP + 10 - 21  # the fox sits on this week's square
     speed = (end + 50) / (LOOP * (1 - OFF))
-    lines = [l.replace("#", f"{total:,}") for l in lines]
-    name = f"{total:,} contributions in the last year, as blue and violet squares with a fox running along the top"
+    name = "My last year on GitHub, as blue and violet squares with a fox running along the top"
 
     css = f"""
 .go{{animation:go {LOOP}s linear infinite}}
@@ -124,14 +122,12 @@ def draw(calendar, count, side, lines):
     rng = random.Random(2027)
     for i in range(count):
         x, y = rng.randrange(8, width - 8), rng.randrange(6, top - 8)
-        if y > 26 + 20 * len(lines) or side + 340 < x < width - side - 34:
+        if x < width - side - 34 or y > 46:
             out.append(f'<path class="s" style="animation-delay:-{rng.random() * 4:.1f}s" fill="#aab4ff" d="M{x} {y}h2v2h-2z"/>')
     mx, my = width - side - 12, 27  # a moon in the corner
     disc = {(x, y) for x in range(-12, 13) for y in range(-12, 13) if x * x + y * y < 150}
     bite = {(x, y) for x, y in disc if (x + 6) ** 2 + (y + 4) ** 2 < 112}
     out.append(f'<path fill="#e6dcff" transform="translate({mx} {my})" d="{squares(disc - bite)}"/>')
-    for i, l in enumerate(lines):
-        out.append(text(l, side, 20 + 20 * i, 2, "#ffffff"))
 
     last = None
     for i, week in enumerate(weeks):
@@ -166,6 +162,6 @@ def draw(calendar, count, side, lines):
 if __name__ == "__main__":
     calendar = json.loads(Path(sys.argv[1]).read_text()) if len(sys.argv) > 1 else fetch()
     folder = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE.parent / "assets"
-    (folder / "year.svg").write_text(draw(calendar, len(calendar["weeks"]), 28, ["# contributions in the last year"]))
-    (folder / "year-small.svg").write_text(draw(calendar, 24, 20, ["# contributions", "in the last year"]))
+    (folder / "year.svg").write_text(draw(calendar, len(calendar["weeks"]), 28))
+    (folder / "year-small.svg").write_text(draw(calendar, 24, 20))
     print(calendar["totalContributions"], "contributions", *(f"{p.name} {p.stat().st_size // 1024} KB" for p in sorted(folder.glob("year*.svg"))))
