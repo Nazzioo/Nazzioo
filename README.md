@@ -4,13 +4,6 @@
   </a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(max-width: 600px)" srcset="assets/year-small.svg" />
-    <img src="assets/year.svg" width="100%" alt="My last year on GitHub as pixel art: blue and violet squares under a night sky, with a small orange fox running along the top. It is drawn again every day." />
-  </picture>
-</p>
-
 ### ✦ About me
 
 Hi, I'm **Nazanin Parmah**, a product designer. Since 2022 I've designed landing pages, mobile apps, dashboards and even a Telegram bot for agencies, studios and local businesses. I studied English Literature.
